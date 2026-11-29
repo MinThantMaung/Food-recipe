@@ -1,150 +1,213 @@
-# Food Recipe — Frontend
+<div align="center">
 
-A responsive recipe discovery application built with React and TypeScript. Browse cuisines, find meals, follow cooking instructions, and save recipes to your personal collection.
+<img src="public/favicon.svg" alt="Everyday Flavours logo" width="72" />
 
-This repository contains the frontend. The Express API and database are maintained in a separate backend repository.
+# Everyday Flavours
 
-<!-- Replace these placeholders with your actual links before publishing. -->
-- **Live website:** https://everyday-flavours.vercel.app/
-- **Backend repository:** https://github.com/MinThantMaung/Food-Recipe-api
+**Discover. Cook. Enjoy.**
+
+A full-stack recipe discovery experience for exploring international cuisines, finding inspiration for everyday meals, and building a personal recipe collection.
+
+[![Live demo](https://img.shields.io/badge/Live_Demo-Everyday_Flavours-EA580C?style=for-the-badge&logo=vercel&logoColor=white)](https://everyday-flavours.vercel.app/)
+[![Backend](https://img.shields.io/badge/Backend-API-181717?style=for-the-badge&logo=github)](https://github.com/MinThantMaung/Food-Recipe-api)
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query-5-FF4154?logo=reactquery&logoColor=white)
+
+[Explore recipes](https://everyday-flavours.vercel.app/recipes) · [Browse cuisines](https://everyday-flavours.vercel.app/cuisines) · [Backend repository](https://github.com/MinThantMaung/Food-Recipe-api)
+
+</div>
+
+---
+
+## Overview
+
+Everyday Flavours is a personal full-stack project designed around a practical cooking experience. Users can explore recipes by cuisine, meal type, dietary preferences, and cooking time, then follow detailed instructions and save their favourites.
+
+This repository contains the React frontend. Authentication, recipe data, and persistence are handled by a separately maintained Express API.
 
 ## Features
 
-- Recipe browsing with search, filters, sorting, and pagination.
-- Cuisine and meal category discovery.
-- Recipe detail pages with cooking times, ingredients, and ordered instructions.
-- Serving controls that adjust ingredient quantities.
-- Recipe ratings and reviews display.
-- Saved recipes for authenticated users.
-- Email registration, OTP verification, login, and password recovery.
-- Google sign-in.
-- Profile and account settings.
-- Responsive layouts, form validation, loading states, and error feedback.
-- About, Contact, and Privacy pages.
-
-## Tech Stack
-
-| Purpose | Technology |
+| Area | Capabilities |
 | --- | --- |
-| Application | React, TypeScript, Vite |
-| Styling | Tailwind CSS |
-| Components and icons | shadcn/ui, Lucide React |
-| Routing | React Router |
-| Server state | TanStack Query |
-| Shared client state | Zustand |
-| Forms | React Hook Form, Zod |
+| Recipe discovery | Search, filters, sorting, paginated browsing, cuisine and meal categories |
+| Cooking experience | Ingredients, cooking times, ordered instructions, adjustable serving quantities |
+| Personal collection | Save and remove favourite recipes after signing in |
+| Community | Recipe ratings and reviews, including review creation, editing and deletion through API mutations |
+| Authentication | Email registration, OTP verification, login, password recovery and Google sign-in |
+| Account | Profile and account settings |
+| User experience | Responsive layouts, form validation, skeleton loading and error feedback |
+| Discoverability | SEO metadata, robots.txt, XML sitemap and Google Search Console verification |
+
+## Engineering highlights
+
+- **Feature-oriented React architecture:** separates page composition, feature components, API services and reusable UI.
+- **Server-state management:** TanStack Query provides reusable query options, configurable caching, mutations and targeted cache invalidation.
+- **Resilient requests:** Axios client with a 15-second timeout for user API requests; global query retry policy avoids retrying client errors and cancelled requests.
+- **Route-level code splitting:** React Router lazy routes, loaders and actions support navigation and data workflows.
+- **Authentication integration:** credentialed API requests support backend-managed authentication cookies.
+- **Type-safe forms:** React Hook Form and Zod provide structured form validation.
+- **Cloud image delivery:** recipe images are served through Amazon CloudFront.
+- **Testing foundation:** Vitest and React Testing Library, with existing password validation tests.
+
+## Tech stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite |
+| Styling & UI | Tailwind CSS 4, shadcn/ui, Lucide React |
+| Routing | React Router 7 |
+| Server state | TanStack Query 5 |
+| Client state | Zustand |
+| HTTP client | Axios |
+| Forms & validation | React Hook Form, Zod |
 | Testing | Vitest, React Testing Library, user-event |
-| Image delivery | Amazon CloudFront,S3 |
-| Hosting | Vercel |
+| Backend integration | Node.js, Express REST API |
+| Image infrastructure | Amazon S3, CloudFront |
+| Frontend deployment | Vercel |
 
-## Getting Started
+## Architecture
 
-### Prerequisites
-
-- Node.js and npm compatible with this repository's package configuration.
-- Access to a running Food Recipe backend.
-- A Google OAuth client ID to enable Google sign-in.
-
-### Installation
-
-Clone this repository, open its directory, and install dependencies:
-
-```bash
-npm install
+```mermaid
+flowchart TD
+    A[Browser] --> B[React SPA · Vercel]
+    B --> C[React Router]
+    B --> D[TanStack Query]
+    B --> E[Zustand]
+    D --> F[Axios]
+    F --> G[Express REST API]
+    G --> H[(Database)]
+    B --> I[Amazon CloudFront]
+    I --> J[Amazon S3]
+    B --> K[Google OAuth]
 ```
 
-### Environment Configuration
+The frontend separates remote API data from shared client state, while the backend owns authentication and persistent data. The application uses client-side rendering with a Vercel SPA fallback for nested routes.
 
-Create a local `.env` file, using `.env.example` if one is available:
+## Project structure
+
+```text
+Food-recipe/
+├── public/          # Favicon, robots.txt and sitemap.xml
+├── src/
+│   ├── api/         # Axios clients, query options and mutations
+│   ├── assets/      # Application assets
+│   ├── components/  # Shared UI components
+│   ├── config/      # Site configuration
+│   ├── data/        # Application data
+│   ├── features/    # Feature-specific components
+│   ├── lib/         # Shared utilities
+│   ├── pages/       # Route-level pages
+│   ├── router/      # Route loaders and actions
+│   ├── test/        # Test setup and utilities
+│   ├── type/        # TypeScript types
+│   ├── utils/       # Application utilities
+│   ├── routes.tsx   # Router configuration
+│   └── main.tsx     # Application entry point
+├── .env.sample
+├── index.html
+├── package.json
+└── vercel.json
+```
+
+## Getting started
+
+### 1. Clone and install
+
+Use a Node.js release compatible with the installed Vite version and npm.
+
+```bash
+git clone https://github.com/MinThantMaung/Food-recipe.git
+cd Food-recipe
+npm ci
+```
+
+### 2. Configure environment variables
+
+```bash
+cp .env.sample .env
+```
+
+Configure the following browser-side variables:
 
 ```dotenv
+VITE_API_URL=http://localhost:4000/api/v1
+VITE_API_USER_URL=http://localhost:4000/api/v1
 VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id
 VITE_CDN_URL=https://your-cloudfront-domain.cloudfront.net
 ```
 
-Configure the API base URL using the exact variable name read by the API client. The local backend base URL used during development is:
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | Authentication API base URL |
+| `VITE_API_USER_URL` | User and recipe API base URL |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID; required at startup |
+| `VITE_CDN_URL` | CloudFront image delivery URL |
 
-```text
-http://localhost:4000/api/v1
-```
+Adjust the base URLs to match your backend route configuration. The current sample file also includes Facebook configuration placeholders; they are not required by the application entry point.
 
-All `VITE_` variables are public browser configuration. Keep email API keys, database credentials, and token-signing secrets in the backend.
+> All `VITE_` variables are exposed to the browser. Never store database credentials, email API secrets or token-signing keys in frontend environment variables.
 
-### Run Locally
-
-Check `package.json` for the available scripts:
-
-```bash
-npm run
-```
-
-If the repository defines the `dev` script:
+### 3. Start the application
 
 ```bash
 npm run dev
 ```
 
-Open the URL printed by Vite. Run the backend in another terminal and ensure its CORS configuration allows this frontend origin.
+Open the local URL printed by Vite. Start the [backend](https://github.com/MinThantMaung/Food-Recipe-api) separately and allow the frontend origin in its CORS configuration and Google OAuth settings.
 
-For Google sign-in, configure the frontend origin in the Google OAuth client settings.
+### 4. Available scripts
 
-### Production Build
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and create a production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run test` | Run Vitest in watch mode |
+| `npm run test:run` | Run tests once |
 
-Using the project's build script:
+## Deployment & SEO
 
-```bash
-npm run build
-```
+The frontend is deployed on [Vercel](https://everyday-flavours.vercel.app/).
 
-If a `preview` script is configured, preview the build locally:
+- Set production environment variables and configure credentialed CORS on the backend.
+- Register the deployed origin in Google OAuth settings.
+- Use the existing Vercel SPA rewrite configuration for direct navigation to nested routes.
+- Rebuild after changing frontend environment variables.
 
-```bash
-npm run preview
-```
-
-The preview server may use a different port from the development server. Its origin must also be allowed by the backend when testing API requests.
-
-## Testing
-
-Tests use Vitest, React Testing Library, and user-event. Existing test work includes password validation; coverage is being expanded.
-
-```bash
-# Run tests once
-npx vitest run
-
-# Watch for changes
-npx vitest
-```
-
-## How It Works
-
-React Router manages navigation. TanStack Query manages API data, caching, and mutations, while Zustand holds shared client state. React Hook Form and Zod handle forms and validation.
-
-The frontend calls the separate Express API under `/api/v1`. The backend manages authentication cookies and database operations. Recipe images are loaded from CloudFront.
-
-## Deployment
-
-The frontend is hosted on Vercel.
-
-- Configure the production API URL, Google client ID, and CDN URL.
-- Ensure the backend accepts requests from the deployed frontend origin.
-- Register the deployed frontend origin for Google sign-in.
-- Configure SPA route fallback so direct visits to nested routes work.
-- Rebuild and redeploy after changing frontend environment variables.
+The project includes [robots.txt](https://everyday-flavours.vercel.app/robots.txt) and an [XML sitemap](https://everyday-flavours.vercel.app/sitemap.xml). Google Search Console ownership has been verified and the sitemap submitted. Search indexing and recipe-level SEO are ongoing work.
 
 ## Roadmap
 
-- [ ] Expand tests for authentication, saved recipes, and profile settings.
-- [ ] Review keyboard navigation and accessibility.
-- [ ] Refine mobile layouts and error states.
-- [ ] Add an admin interface for managing recipes.
+- [ ] Expand automated tests for authentication, saved recipes and account workflows.
+- [ ] Refine mobile layouts, accessibility and error states.
+- [ ] Add route-specific metadata and canonical URLs.
+- [ ] Generate a dynamic sitemap for published recipes.
+- [ ] Implement Recipe JSON-LD structured data.
+- [ ] Develop an admin interface for recipe management.
 
 ## Author
 
 **Min Thant Maung**
 
-[LinkedIn](https://www.linkedin.com/in/min-thant-maung-2620411b3/)
+Software Engineer · Frontend & Full-Stack Development
+
+[Portfolio](https://minthantmaung.vercel.app/) · [GitHub](https://github.com/MinThantMaung) · [LinkedIn](https://www.linkedin.com/in/min-thant-maung-2620411b3/)
 
 ## License
 
-Refer to the repository's `LICENSE` file, if present, for usage terms.
+No license file is currently included. Contact the author for permission regarding reuse or redistribution.
+
+---
+
+<div align="center">
+
+Built with curiosity, care, and a love of good food.
+
+[Try Everyday Flavours](https://everyday-flavours.vercel.app/)
+
+</div>
