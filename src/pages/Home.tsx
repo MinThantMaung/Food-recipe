@@ -1,58 +1,20 @@
+
+import { useQuery } from "@tanstack/react-query";
+
 import { CuisineCategories } from "@/features/auth/home/CuisineCategories";
 import { FoodRecommendation } from "@/features/auth/home/FoodRecommendation";
 import { Hero } from "@/features/auth/home/Hero";
 import { MealCategories } from "@/features/auth/home/MealCategories";
-import { useQuery } from "@tanstack/react-query";
+
+import { SectionError } from "@/components/common/SectionError";
+
 import {
   cuisinesQuery,
   mealsQuery,
   recipesCardQuery,
 } from "@/api/useRecipes";
-
-function SectionSkeleton({ label }: { label: string }) {
-  return (
-    <section
-      className="py-8"
-      role="status"
-      aria-label={`Loading ${label}`}
-    >
-      <div className="mb-6 h-7 w-48 animate-pulse rounded bg-gray-200" />
-
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div
-            key={index}
-            className="aspect-4/3 animate-pulse rounded-xl bg-gray-200"
-          />
-        ))}
-      </div>
-
-      <span className="sr-only">Loading {label}...</span>
-    </section>
-  );
-}
-
-function SectionError({
-  label,
-  onRetry,
-}: {
-  label: string;
-  onRetry: () => void;
-}) {
-  return (
-    <section className="py-8">
-      <p className="text-gray-600">Could not load {label}.</p>
-
-      <button
-        type="button"
-        onClick={onRetry}
-        className="mt-3 cursor-pointer font-medium text-orange-600"
-      >
-        Try again
-      </button>
-    </section>
-  );
-}
+import { SectionEmpty } from "@/components/common/SectionEmpty";
+import { SectionSkeleton } from "@/components/common/SectionSkeleton";
 
 function Home() {
   const recipes = useQuery(recipesCardQuery({ limit: 4 }));
@@ -69,36 +31,87 @@ function Home() {
     <div className="container mx-auto px-4 md:px-8">
       <Hero />
 
-      {meals.isPending ? (
-        <SectionSkeleton label="meals" />
-      ) : meals.data ? (
-        <MealCategories meals={meals.data} />
-      ) : (
+      {/* Meal Categories */}
+      {meals.data !== undefined ? (
+        meals.data.length > 0 ? (
+          <MealCategories meals={meals.data} />
+        ) : (
+          <SectionEmpty
+            title="Meal Categories"
+            description="No meal categories are available yet."
+          />
+        )
+      ) : meals.isPaused ? (
         <SectionError
-          label="meals"
+          title="Meal Categories"
+          description="Waiting for an internet connection."
           onRetry={() => void meals.refetch()}
+          isRetrying={meals.isFetching}
+        />
+      ) : meals.isLoading ? (
+        <SectionSkeleton label="meal categories" />
+      ) : (
+        <SectionError
+          title="Meal Categories"
+          description="We couldn't load meal categories. Please try again."
+          onRetry={() => void meals.refetch()}
+          isRetrying={meals.isFetching}
         />
       )}
 
-      {recipes.isPending ? (
-        <SectionSkeleton label="recipes" />
-      ) : recipes.data ? (
-        <FoodRecommendation recipes={recipes.data} />
-      ) : (
+      {/* Food Recommendations */}
+      {recipes.data !== undefined ? (
+        recipes.data.length > 0 ? (
+          <FoodRecommendation recipes={recipes.data} />
+        ) : (
+          <SectionEmpty
+            title="Recommended for you"
+            description="New delicious recipes will appear here soon."
+          />
+        )
+      ) : recipes.isPaused ? (
         <SectionError
-          label="recipes"
+          title="Recommended for you"
+          description="Waiting for an internet connection."
           onRetry={() => void recipes.refetch()}
+          isRetrying={recipes.isFetching}
+        />
+      ) : recipes.isLoading ? (
+        <SectionSkeleton label="recommended recipes" />
+      ) : (
+        <SectionError
+          title="Recommended for you"
+          description="We couldn't load your recommendations. Please try again."
+          onRetry={() => void recipes.refetch()}
+          isRetrying={recipes.isFetching}
         />
       )}
 
-      {cuisines.isPending ? (
-        <SectionSkeleton label="cuisines" />
-      ) : cuisines.data ? (
-        <CuisineCategories cuisines={namedCuisines} />
+      {/* Cuisine Categories */}
+      {cuisines.data !== undefined ? (
+        namedCuisines.length > 0 ? (
+          <CuisineCategories cuisines={namedCuisines} />
+        ) : (
+          <SectionEmpty
+            title="Explore Cuisines"
+            description="No cuisine categories are available yet."
+          />
+        )
+      ) : cuisines.isPaused ? (
+        <SectionError
+          title="Explore Cuisines"
+          description="Waiting for an internet connection."
+          onRetry={() => void cuisines.refetch()}
+          isRetrying={cuisines.isFetching}
+        />
+      ) : cuisines.isLoading ? (
+        <SectionSkeleton label="cuisine categories" />
       ) : (
         <SectionError
-          label="cuisines"
+          title="Explore Cuisines"
+          description="We couldn't load cuisines. Please try again."
           onRetry={() => void cuisines.refetch()}
+          isRetrying={cuisines.isFetching}
         />
       )}
     </div>

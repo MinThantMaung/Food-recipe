@@ -6,7 +6,7 @@ export const api = axios.create({
     "Content-Type": "application/json",
   },
   withCredentials: true,
-  timeout: 10_000,
+  timeout: 15_000,
 });
 
 api.interceptors.response.use(
